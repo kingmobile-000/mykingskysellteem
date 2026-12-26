@@ -88,4 +88,36 @@ if(d.al){ac=new (window.AudioContext||window.webkitAudioContext)();beep();push(t
 if(d.p)api({action:"sl_packed",id:d.p}).then(load).catch(err);
 if(d.d&&confirm(d.d+" हटाएँ?"))api({action:"sl_del",sku:d.d}).then(function(){show("it");load()}).catch(err)});
 S?home():login();setInterval(load,30000);
-</script></body></html>
+</script><style>.o.new{background:#d60000!important;color:#fff!important;border:3px solid #800}.o.new b{color:#fff}#al{position:fixed;inset:0;z-index:999;background:#c40000;color:#fff;padding:40px 18px;overflow:auto;text-align:center;font-size:19px}#al p{background:#fff;color:#b00000;border-radius:10px;padding:12px;font-weight:700}#al button{width:100%;padding:16px;font-size:20px;font-weight:700;background:#fff;color:#b00000;border:0;border-radius:12px}</style>
+<script>(function(){
+var ok={},timer=null,tk="";
+function sound(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();beep();setTimeout(beep,800)}catch(e){}}
+document.addEventListener("pointerdown",function(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}},true);
+function close(){var a=document.getElementById("al");if(a)a.remove();clearInterval(timer);timer=null}
+function check(){
+ if(!S){close();return}
+ var n=(D.orders||[]).filter(function(o){return !o.packed&&(o.status==="New"||o.status==="Confirmed")&&!ok[o.id]});
+ if(!n.length){close();return}
+ var a=document.getElementById("al");
+ if(!a){a=document.createElement("div");a.id="al";document.body.appendChild(a)}
+ var t="<h2>🔔 आपका ऑर्डर आया है</h2>"+n.map(function(o){return "<p>"+h(o.no)+"<br>"+h(o.sku)+" "+h(o.item)+" × "+h(o.qty)+"</p>"}).join("")+"<h3>इसे My King Sky के लिए पैक करके रखो</h3><button>ऑर्डर देखें</button>";
+ if(a.dataset.t!==t){a.dataset.t=t;a.innerHTML=t;a.querySelector("button").onclick=function(){n.forEach(function(o){ok[o.id]=1});close();show("or")}}
+ if(!timer){sound();timer=setInterval(sound,2500)}
+}
+setInterval(check,2000);
+setInterval(load,10000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)load()});
+/* KING MARKET APK: फ़ोन का token लेकर server पर सेव करें */
+var sent="";
+function P(){return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications}
+function save(){if(tk&&S&&sent!==S.mobile+tk){var k=S.mobile+tk;api({action:"sl_token",token:tk}).then(function(){sent=k}).catch(function(){})}}
+var asked=false;
+async function reg(ask){var p=P();if(!p){if(ask)alert("यह सुविधा KING MARKET ऐप में चलेगी");return}
+try{if(!asked){asked=true;await p.addListener("registration",function(t){tk=t.value;save()});await p.addListener("registrationError",function(x){alert("Notification error: "+x.error)})}
+var r=await p.requestPermissions();if(r.receive!=="granted"){if(ask)alert("Phone setting में KING MARKET का Notification Allow कीजिए");return}
+await p.register();if(ask)setTimeout(function(){save();alert(tk?"Notification चालू है":"Token अभी नहीं मिला, इंटरनेट जाँचकर दोबारा दबाइए")},3000)}catch(e){if(ask)alert("Notification चालू नहीं हुआ: "+e.message)}}
+if(P()){push=reg;if(S)reg()}
+setInterval(save,5000);
+window.addEventListener("appmint:push",function(){load()});
+})();</script>
+</body></html>
